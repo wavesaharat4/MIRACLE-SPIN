@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://miraclespin.com';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://miracle-spin.vercel.app';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

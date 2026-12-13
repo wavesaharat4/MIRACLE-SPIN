@@ -17,13 +17,13 @@ const inter = Inter({
   display: 'swap',
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://miraclespin.com';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://miracle-spin.vercel.app';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Miracle Spin | Thailand’s #1 Pickleball Equipment Store',
-    template: '%s | Miracle Spin',
+    default: 'Miracle Spin Thailand | Thailand’s #1 Pickleball Equipment Store',
+    template: '%s | Miracle Spin Thailand',
   },
   description:
     'Thailand’s #1 Pickleball Equipment Store, backed by a professional team with real-world experience in the sport. Authentic pro paddles, balls, bags & accessories at CU Sport Complex, Bangkok.',
@@ -94,6 +94,13 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 };
 
 const jsonLd = {
