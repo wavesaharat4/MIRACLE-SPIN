@@ -18,7 +18,6 @@ const NAV_LINKS = [
   { label: 'Highlights', href: '#highlights' },
   { label: 'Our Products', href: '#products' },
   { label: 'About Us', href: '#about' },
-  { label: 'Visit Store', href: '#location' },
 ];
 
 const TOP_SOCIALS = [
@@ -35,32 +34,49 @@ export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
 
-  // Scroll-spy: update active red nav pill as sections enter view
+  // Scroll-spy: sync active red nav pill accurately with scroll position
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
+    const HEADER_OFFSET = 150;
+    let rafId = 0;
 
-    const sectionIds = NAV_LINKS.map((item) => item.href.slice(1));
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    const updateActive = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      const nearBottom =
+        window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
 
-    if (elements.length === 0) return;
+      if (nearBottom) {
+        setActiveHref(NAV_LINKS[NAV_LINKS.length - 1].href);
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible[0]?.target?.id) {
-          setActiveHref(`#${visible[0].target.id}`);
+      let current = NAV_LINKS[0].href;
+      for (const item of NAV_LINKS) {
+        const el = document.getElementById(item.href.slice(1));
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + scrollY;
+        if (scrollY + HEADER_OFFSET >= top) {
+          current = item.href;
         }
-      },
-      { rootMargin: '-30% 0px -55% 0px', threshold: [0.1, 0.25, 0.5] }
-    );
+      }
+      setActiveHref(current);
+    };
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateActive);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
