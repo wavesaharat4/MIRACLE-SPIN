@@ -176,14 +176,6 @@ export default function Navbar() {
               )}
             </button>
 
-            <a
-              href="#location"
-              onClick={() => setActiveHref('#location')}
-              style={{ borderRadius: 'var(--btn-radius)' }}
-              className="glass-btn hidden sm:inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-4 py-2"
-            >
-              <span>CU Sport Complex</span>
-            </a>
 
             <button
               type="button"
@@ -222,11 +214,10 @@ export default function Navbar() {
                   }}
                   aria-current={isActive ? 'page' : undefined}
                   style={{ borderRadius: 'var(--btn-radius)' }}
-                  className={`block px-4 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors ${
-                    isActive
+                  className={`block px-4 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors ${isActive
                       ? 'bg-[var(--accent)] text-[var(--accent-text)]'
                       : 'text-[var(--text-primary)] hover:bg-[var(--accent-soft)]'
-                  }`}
+                    }`}
                 >
                   {item.label}
                 </a>
