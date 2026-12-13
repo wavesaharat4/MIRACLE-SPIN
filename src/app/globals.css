@@ -1,26 +1,353 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-red: #C8191E;
+  --brand-red-dark: #9E1216;
+  --brand-black: #0A0A0A;
+  --font-display: var(--font-chakra);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --card-radius: 16px;
+  --btn-radius: 10px;
+  --card-hover-transform: translateY(-4px);
+
+  /* Carbon Fury Glassmorphism — Light Default */
+  --bg-page: #F6F7FA;
+  --bg-section-alt: rgba(255, 255, 255, 0.58);
+  --bg-card: rgba(255, 255, 255, 0.78);
+  --bg-card-elevated: rgba(255, 255, 255, 0.88);
+  --bg-modal: rgba(255, 255, 255, 0.94);
+  --bg-studio: #FFFFFF;
+  --bg-nav: rgba(255, 255, 255, 0.82);
+  --bg-topbar: rgba(200, 25, 30, 0.95);
+  --text-topbar: #FFFFFF;
+  --text-primary: #09090B;
+  --text-muted: #52525B;
+  --border-subtle: rgba(15, 15, 20, 0.1);
+  --border-strong: rgba(200, 25, 30, 0.55);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-btn-bg: rgba(15, 15, 20, 0.06);
+  --glass-btn-hover: #C8191E;
+  --glass-btn-border: rgba(15, 15, 20, 0.14);
+  --accent: #C8191E;
+  --accent-hover: #9E1216;
+  --accent-text: #FFFFFF;
+  --accent-soft: rgba(200, 25, 30, 0.1);
+  --chip-bg: rgba(15, 15, 20, 0.05);
+  --icon-slot-bg: rgba(15, 15, 20, 0.06);
+  --visit-bg: linear-gradient(135deg, rgba(255, 232, 234, 0.78) 0%, rgba(255, 255, 255, 0.86) 100%);
+  --visit-border: rgba(200, 25, 30, 0.25);
+  --card-hover-shadow: 0 22px 44px -16px rgba(15, 15, 20, 0.16);
+}
+
+/* Carbon Fury Glassmorphism — Dark Mode */
+[data-theme="dark"] {
+  --bg-page: #07070B;
+  --bg-section-alt: rgba(14, 14, 20, 0.52);
+  --bg-card: rgba(22, 22, 30, 0.58);
+  --bg-card-elevated: rgba(26, 26, 36, 0.72);
+  --bg-modal: rgba(18, 18, 25, 0.94);
+  --bg-studio: #FFFFFF;
+  --bg-nav: rgba(10, 10, 15, 0.76);
+  --bg-topbar: rgba(200, 25, 30, 0.92);
+  --text-topbar: #FFFFFF;
+  --text-primary: #F8FAFC;
+  --text-muted: #A1A1AA;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(220, 38, 38, 0.55);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-btn-bg: rgba(255, 255, 255, 0.08);
+  --glass-btn-hover: rgba(220, 38, 38, 0.92);
+  --glass-btn-border: rgba(255, 255, 255, 0.16);
+  --accent: #DC2626;
+  --accent-hover: #B91C1C;
+  --accent-text: #FFFFFF;
+  --accent-soft: rgba(220, 38, 38, 0.18);
+  --chip-bg: rgba(255, 255, 255, 0.07);
+  --icon-slot-bg: rgba(255, 255, 255, 0.08);
+  --visit-bg: linear-gradient(135deg, rgba(185, 28, 28, 0.22) 0%, rgba(18, 18, 26, 0.76) 100%);
+  --visit-border: rgba(220, 38, 38, 0.45);
+  --card-hover-shadow: 0 24px 48px -16px rgba(220, 38, 38, 0.34);
+}
+
+/* Carbon Fury Glassmorphism — Light Mode */
+[data-theme="light"] {
+  --bg-page: #F6F7FA;
+  --bg-section-alt: rgba(255, 255, 255, 0.58);
+  --bg-card: rgba(255, 255, 255, 0.78);
+  --bg-card-elevated: rgba(255, 255, 255, 0.88);
+  --bg-modal: rgba(255, 255, 255, 0.94);
+  --bg-studio: #FFFFFF;
+  --bg-nav: rgba(255, 255, 255, 0.82);
+  --bg-topbar: rgba(200, 25, 30, 0.95);
+  --text-topbar: #FFFFFF;
+  --text-primary: #09090B;
+  --text-muted: #52525B;
+  --border-subtle: rgba(15, 15, 20, 0.1);
+  --border-strong: rgba(200, 25, 30, 0.55);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-btn-bg: rgba(15, 15, 20, 0.06);
+  --glass-btn-hover: #C8191E;
+  --glass-btn-border: rgba(15, 15, 20, 0.14);
+  --accent: #C8191E;
+  --accent-hover: #9E1216;
+  --accent-text: #FFFFFF;
+  --accent-soft: rgba(200, 25, 30, 0.1);
+  --chip-bg: rgba(15, 15, 20, 0.05);
+  --icon-slot-bg: rgba(15, 15, 20, 0.06);
+  --visit-bg: linear-gradient(135deg, rgba(255, 232, 234, 0.78) 0%, rgba(255, 255, 255, 0.86) 100%);
+  --visit-border: rgba(200, 25, 30, 0.25);
+  --card-hover-shadow: 0 22px 44px -16px rgba(15, 15, 20, 0.16);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-chakra);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #F6F7FA;
+  color: #09090B;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient radial light backdrop so frosted glass surfaces show depth */
+[data-theme="dark"].glass-ambient {
+  background-color: #07070B;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(220, 38, 38, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 88% 36%, rgba(185, 28, 28, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 22% 78%, rgba(220, 38, 38, 0.14) 0%, transparent 44%),
+    radial-gradient(circle at 82% 88%, rgba(255, 255, 255, 0.05) 0%, transparent 38%);
+}
+
+[data-theme="light"].glass-ambient {
+  background-color: #F6F7FA;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(200, 25, 30, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 88% 36%, rgba(200, 25, 30, 0.07) 0%, transparent 40%),
+    radial-gradient(circle at 22% 78%, rgba(200, 25, 30, 0.09) 0%, transparent 44%),
+    radial-gradient(circle at 82% 88%, rgba(15, 23, 42, 0.05) 0%, transparent 38%);
+}
+
+/* Frosted glass primitives */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--glass-highlight), 0 12px 32px -12px rgba(0, 0, 0, 0.12);
+}
+
+.glass-elevated {
+  background: var(--bg-card-elevated);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--glass-highlight), 0 20px 44px -14px rgba(0, 0, 0, 0.18);
+}
+
+.glass-modal {
+  background: var(--bg-modal);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: var(--glass-highlight), 0 28px 60px -16px rgba(0, 0, 0, 0.42);
+}
+
+.glass-btn {
+  background: var(--glass-btn-bg);
+  border: 1px solid var(--glass-btn-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-primary);
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+.glass-btn:hover {
+  background: var(--glass-btn-hover);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* Native <dialog> modal scroll containment & backdrop styling (Modern Web Guidance) */
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+  max-width: calc(100vw - 2rem);
+  border: none;
+  padding: 0;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(4, 4, 8, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.card-lift {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card-accent-bar {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes scrollProgressGrow {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress {
+      transform-origin: left center;
+      animation: scrollProgressGrow linear both;
+      animation-timeline: scroll();
+    }
+  }
+
+  @keyframes fadeUpIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes heroImageSettle {
+    from {
+      transform: scale(1.06);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  .hero-bg-settle {
+    animation: heroImageSettle 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-stagger-1 {
+    animation: fadeUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+  }
+
+  .hero-stagger-2 {
+    animation: fadeUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  }
+
+  .hero-stagger-3 {
+    animation: fadeUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.27s both;
+  }
+
+  .hero-stagger-4 {
+    animation: fadeUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+  }
+
+  .reveal-base {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal-base[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .card-lift {
+    transition:
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.26s ease;
+  }
+
+  .card-lift:hover {
+    transform: var(--card-hover-transform);
+    box-shadow: var(--glass-highlight), var(--card-hover-shadow);
+  }
+
+  .card-accent-bar {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .card-accent-bar {
+    transform: scaleX(1);
+  }
+
+  .img-zoom {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .img-zoom {
+    transform: scale(1.05);
+  }
+
+  .arrow-slide {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .arrow-slide {
+    transform: translateX(4px);
+  }
+
+  dialog.modal-dialog {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition:
+      opacity 0.24s ease-out,
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      display 0.24s allow-discrete,
+      overlay 0.24s allow-discrete;
+  }
+
+  dialog.modal-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.modal-dialog[open] {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+    }
+  }
+
+  dialog.modal-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.24s ease-out,
+      display 0.24s allow-discrete,
+      overlay 0.24s allow-discrete;
+  }
+
+  dialog.modal-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.modal-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
 }
