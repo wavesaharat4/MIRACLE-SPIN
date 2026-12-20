@@ -8,17 +8,30 @@ import ProductShowcase from './ProductShowcase';
 
 export default function CatalogSection() {
   const [activeCategory, setActiveCategory] = useState<ProductCategory>('all');
+  const [showAll, setShowAll] = useState(false);
+
+  const handleSelectAndExpand = (category: ProductCategory) => {
+    setActiveCategory(category);
+    setShowAll(true);
+  };
+
+  const handleCategoryTabChange = (category: ProductCategory) => {
+    setActiveCategory(category);
+    setShowAll(false);
+  };
 
   return (
     <>
       <FloatingCategoryBar
         activeCategory={activeCategory}
-        onSelectCategory={setActiveCategory}
+        onSelectCategory={handleSelectAndExpand}
       />
-      <HighlightsSection onSelectCategory={setActiveCategory} />
+      <HighlightsSection onSelectCategory={handleSelectAndExpand} />
       <ProductShowcase
         activeCategory={activeCategory}
-        onCategoryChange={setActiveCategory}
+        onCategoryChange={handleCategoryTabChange}
+        showAll={showAll}
+        onToggleShowAll={() => setShowAll((prev) => !prev)}
       />
     </>
   );

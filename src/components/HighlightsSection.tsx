@@ -52,8 +52,8 @@ export default function HighlightsSection({ onSelectCategory }: HighlightsSectio
           </button>
         </Reveal>
 
-        {/* 5-Column Highlight Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* 5-Column Highlight Cards (2-col compact on mobile) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {HIGHLIGHTS.map((item, idx) => (
             <Reveal key={item.id} delayMs={idx * 65} className="flex">
               <button

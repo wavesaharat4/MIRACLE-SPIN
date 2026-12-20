@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Eye, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronUp, Eye, SlidersHorizontal } from 'lucide-react';
 import {
   CATEGORY_FILTERS,
   PRODUCTS,
@@ -12,14 +12,20 @@ import {
 import ProductModal from './ProductModal';
 import Reveal from './Reveal';
 
+const INITIAL_PREVIEW_COUNT = 3;
+
 interface ProductShowcaseProps {
   activeCategory: ProductCategory;
   onCategoryChange: (category: ProductCategory) => void;
+  showAll: boolean;
+  onToggleShowAll: () => void;
 }
 
 export default function ProductShowcase({
   activeCategory,
   onCategoryChange,
+  showAll,
+  onToggleShowAll,
 }: ProductShowcaseProps) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
@@ -27,6 +33,24 @@ export default function ProductShowcase({
     activeCategory === 'all'
       ? PRODUCTS
       : PRODUCTS.filter((item) => item.category === activeCategory);
+
+  const hasMore = filteredProducts.length > INITIAL_PREVIEW_COUNT;
+  const visibleProducts = showAll
+    ? filteredProducts
+    : filteredProducts.slice(0, INITIAL_PREVIEW_COUNT);
+
+  const activeFilterLabel =
+    CATEGORY_FILTERS.find((f) => f.id === activeCategory)?.label ?? 'Products';
+
+  const handleToggle = () => {
+    if (showAll) {
+      const el = document.getElementById('products');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    onToggleShowAll();
+  };
 
   return (
     <section
@@ -49,6 +73,9 @@ export default function ProductShowcase({
             >
               Pro-Grade Equipment
             </h2>
+            <p className="mt-1 text-xs sm:text-sm text-[var(--text-muted)]">
+              Showing {visibleProducts.length} of {filteredProducts.length} items
+            </p>
           </div>
 
           {/* Filter Pills */}
@@ -85,7 +112,7 @@ export default function ProductShowcase({
 
         {/* 3-Column Product Showcase Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProducts.map((product, idx) => (
+          {visibleProducts.map((product, idx) => (
             <Reveal key={product.id} delayMs={(idx % 3) * 65} className="flex">
               <article
                 style={{ borderRadius: 'var(--card-radius)' }}
@@ -182,6 +209,37 @@ export default function ProductShowcase({
             </Reveal>
           ))}
         </div>
+
+        {/* View All / Show Less Toggle Button */}
+        {hasMore && (
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={handleToggle}
+              aria-expanded={showAll}
+              style={{ borderRadius: 'var(--btn-radius)' }}
+              className={
+                showAll
+                  ? 'glass-btn inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider px-7 py-3.5 cursor-pointer'
+                  : 'inline-flex items-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-text)] text-xs sm:text-sm font-bold uppercase tracking-wider px-8 py-3.5 shadow-lg transition-colors cursor-pointer'
+              }
+            >
+              {showAll ? (
+                <>
+                  <span>Show Less</span>
+                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                </>
+              ) : (
+                <>
+                  <span>
+                    View All {activeFilterLabel} ({filteredProducts.length})
+                  </span>
+                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       <ProductModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
