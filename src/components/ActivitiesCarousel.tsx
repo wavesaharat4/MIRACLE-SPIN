@@ -179,34 +179,6 @@ export default function ActivitiesCarousel() {
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
-
-        {/* Accessible Slide Markers */}
-        <nav
-          aria-label="Choose an activity slide"
-          className="mt-3 flex items-center justify-center gap-1"
-        >
-          {ACTIVITIES.map((act, idx) => {
-            const isCurrent = idx === activeIndex;
-            return (
-              <button
-                key={act.id}
-                type="button"
-                onClick={() => goTo(idx)}
-                aria-label={`Go to ${act.title}`}
-                aria-current={isCurrent ? 'true' : undefined}
-                className="p-2 cursor-pointer touch-manipulation group/dot"
-              >
-                <span
-                  className={`block h-1.5 rounded-full transition-all ${
-                    isCurrent
-                      ? 'w-7 bg-[#C8191E]'
-                      : 'w-2 bg-[var(--border-strong)] opacity-35 group-hover/dot:opacity-75'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </nav>
       </div>
     </section>
   );

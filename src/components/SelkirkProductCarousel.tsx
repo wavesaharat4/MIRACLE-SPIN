@@ -23,7 +23,6 @@ export default function SelkirkProductCarousel({
 }: SelkirkProductCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [viewAll, setViewAll] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedSwatches, setSelectedSwatches] = useState<Record<string, number>>({});
@@ -34,7 +33,6 @@ export default function SelkirkProductCarousel({
     const track = trackRef.current;
     if (!track || viewAll) return;
 
-    let rafId = 0;
     let settleTimer: ReturnType<typeof setTimeout> | null = null;
     const supportsScrollEnd = 'onscrollend' in window;
 
@@ -60,7 +58,6 @@ export default function SelkirkProductCarousel({
 
     const handleSettle = () => {
       const idx = getNearestIndex();
-      setActiveIndex(idx);
       if (idx !== settledIndexRef.current) {
         settledIndexRef.current = idx;
         setStatusAnnouncement(`Slide ${idx + 1} of ${products.length}: ${products[idx]?.name ?? ''}`);
@@ -68,12 +65,6 @@ export default function SelkirkProductCarousel({
     };
 
     const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(() => {
-          rafId = 0;
-          setActiveIndex(getNearestIndex());
-        });
-      }
       if (!supportsScrollEnd) {
         if (settleTimer) clearTimeout(settleTimer);
         settleTimer = setTimeout(handleSettle, 150);
@@ -90,7 +81,6 @@ export default function SelkirkProductCarousel({
       if (supportsScrollEnd) {
         track.removeEventListener('scrollend', handleSettle);
       }
-      if (rafId) window.cancelAnimationFrame(rafId);
       if (settleTimer) clearTimeout(settleTimer);
     };
   }, [products, viewAll]);
@@ -108,30 +98,22 @@ export default function SelkirkProductCarousel({
     const behavior = getScrollBehavior();
 
     if (delta === 1) {
-      // If already at or near the right end, wrap cleanly back to the first item
       if (track.scrollLeft >= maxScroll - 8) {
-        setActiveIndex(0);
         track.scrollTo({ left: 0, behavior });
         return;
       }
-      // Find the next slide whose offsetLeft is strictly ahead of current scrollLeft
       const nextIdx = children.findIndex((c) => c.offsetLeft > track.scrollLeft + 8);
       if (nextIdx === -1) {
-        setActiveIndex(0);
         track.scrollTo({ left: 0, behavior });
       } else {
         const targetLeft = Math.min(children[nextIdx].offsetLeft, maxScroll);
-        setActiveIndex(targetLeft >= maxScroll - 8 ? children.length - 1 : nextIdx);
         track.scrollTo({ left: targetLeft, behavior });
       }
     } else {
-      // If already at the very start, wrap cleanly to the far right end
       if (track.scrollLeft <= 8) {
-        setActiveIndex(children.length - 1);
         track.scrollTo({ left: maxScroll, behavior });
         return;
       }
-      // Find the previous slide whose offsetLeft is strictly before current scrollLeft
       let prevIdx = 0;
       for (let i = children.length - 1; i >= 0; i--) {
         if (children[i].offsetLeft < track.scrollLeft - 8) {
@@ -139,23 +121,8 @@ export default function SelkirkProductCarousel({
           break;
         }
       }
-      setActiveIndex(prevIdx);
       track.scrollTo({ left: children[prevIdx].offsetLeft, behavior });
     }
-  };
-
-  const scrollToSlide = (targetIndex: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const wrapped = (targetIndex + products.length) % products.length;
-    const child = track.children[wrapped] as HTMLElement | undefined;
-    if (!child) return;
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    setActiveIndex(wrapped);
-    track.scrollTo({
-      left: Math.min(child.offsetLeft, maxScroll),
-      behavior: getScrollBehavior(),
-    });
   };
 
   const renderCard = (product: Product, idx: number, isSlide: boolean) => {
@@ -355,34 +322,6 @@ export default function SelkirkProductCarousel({
             <p className="sr-only" role="status" aria-live="polite">
               {statusAnnouncement}
             </p>
-
-            {/* Accessible Slide Markers (with width/shape affordance, not color alone) */}
-            <nav
-              aria-label={`Choose a ${title} slide`}
-              className="mt-6 flex items-center justify-center gap-1.5"
-            >
-              {products.map((product, idx) => {
-                const isCurrent = idx === activeIndex;
-                return (
-                  <button
-                    key={product.id}
-                    type="button"
-                    onClick={() => scrollToSlide(idx)}
-                    aria-label={`Go to ${product.name}`}
-                    aria-current={isCurrent ? 'true' : undefined}
-                    className="p-2 cursor-pointer touch-manipulation group/dot"
-                  >
-                    <span
-                      className={`block h-1.5 rounded-full transition-all ${
-                        isCurrent
-                          ? 'w-7 bg-[var(--accent)]'
-                          : 'w-2 bg-[var(--border-strong)] opacity-35 group-hover/dot:opacity-75'
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </nav>
           </div>
         )}
       </div>

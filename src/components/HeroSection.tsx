@@ -7,13 +7,13 @@ export default function HeroSection() {
     <section id="hero" className="relative bg-[#0A0A0A] text-white overflow-hidden">
       <div className="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center">
         <Image
-          src="/images/hero-banner-pro.jpg"
-          alt="Miracle Spin Thailand pro pickleball action"
+          src="/images/hero-gear-pro.jpg"
+          alt="Miracle Spin Thailand raw carbon pickleball paddles and tournament balls"
           fill
           priority
           fetchPriority="high"
           sizes="100vw"
-          className="object-cover object-[70%_25%] sm:object-center"
+          className="object-cover object-center"
         />
 
         {/* Clean Selkirk-Style Left Editorial Scrim */}

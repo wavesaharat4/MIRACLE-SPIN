@@ -180,16 +180,6 @@ export default function Navbar() {
               )}
             </button>
 
-            <a
-              href={STORE_INFO.shopeeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-sm transition-colors"
-            >
-              <ShopeeIcon className="w-3.5 h-3.5" />
-              <span>Shopee</span>
-            </a>
-
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
@@ -235,15 +225,6 @@ export default function Navbar() {
                 </a>
               );
             })}
-            <a
-              href={STORE_INFO.shopeeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 flex items-center justify-center gap-2 w-full bg-[var(--accent)] text-white text-sm font-bold uppercase tracking-wider py-2.5 rounded-sm"
-            >
-              <ShopeeIcon className="w-4 h-4" />
-              <span>Shopee Official Store</span>
-            </a>
           </nav>
         )}
       </div>
