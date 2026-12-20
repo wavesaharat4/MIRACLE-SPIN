@@ -7,19 +7,20 @@ export default function HeroSection() {
     <section id="hero" className="relative bg-[#0A0A0A] text-white overflow-hidden">
       <div className="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center">
         <Image
-          src="/images/hero-ball-impact.jpg"
+          src="/images/hero-pickleball-court.jpg"
           alt="Miracle Spin Thailand tournament pickleball impact on indoor court"
           fill
           priority
+          unoptimized
           fetchPriority="high"
           sizes="100vw"
           className="object-cover object-[72%_center] sm:object-center"
         />
 
-        {/* Clean Selkirk-Style Left Editorial Scrim */}
+        {/* Clean Selkirk-Style Left Editorial Scrim (light enough to keep fence & court sharp) */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/85 via-[#0A0A0A]/40 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/65 via-[#0A0A0A]/25 to-transparent"
         />
 
         <div className="relative z-10 mx-auto max-w-[1440px] w-full px-4 sm:px-8 lg:px-12 py-16 sm:py-24">

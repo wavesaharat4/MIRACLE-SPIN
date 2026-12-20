@@ -69,9 +69,9 @@ export const metadata: Metadata = {
       'Thailand’s #1 Pickleball Equipment Store, backed by a professional team with real-world experience in the sport. Visit us at Indoor Stadium 1, CU Sport Complex, Bangkok.',
     images: [
       {
-        url: '/images/hero-ball-impact.jpg',
-        width: 1850,
-        height: 544,
+        url: '/images/hero-pickleball-court.jpg',
+        width: 2560,
+        height: 753,
         alt: 'Miracle Spin Thailand — Play Pickleball with Miracle Spin',
       },
     ],
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     title: 'Miracle Spin | Thailand’s #1 Pickleball Equipment Store',
     description:
       'Authentic pro-grade pickleball paddles, balls, bags, and accessories in Bangkok. Backed by a professional team with real-world experience.',
-    images: ['/images/hero-ball-impact.jpg'],
+    images: ['/images/hero-pickleball-court.jpg'],
   },
   robots: {
     index: true,
