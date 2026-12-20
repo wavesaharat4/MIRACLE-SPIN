@@ -128,13 +128,20 @@ export default function VisitAndAboutSection() {
                 <p className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
                   <span>
-                    {STORE_INFO.contactName}:{' '}
+                    <a
+                      href={STORE_INFO.storePhoneHref}
+                      className="font-bold text-[var(--text-primary)] hover:text-[var(--accent)] underline underline-offset-4 transition-colors"
+                    >
+                      {STORE_INFO.storePhoneDisplay}
+                    </a>{' '}
+                    /{' '}
                     <a
                       href={STORE_INFO.phoneHref}
                       className="font-bold text-[var(--text-primary)] hover:text-[var(--accent)] underline underline-offset-4 transition-colors"
                     >
                       {STORE_INFO.phoneDisplay}
-                    </a>
+                    </a>{' '}
+                    ({STORE_INFO.contactName})
                   </span>
                 </p>
                 <p className="flex items-center gap-2.5">
