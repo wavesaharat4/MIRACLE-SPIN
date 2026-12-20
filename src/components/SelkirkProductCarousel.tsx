@@ -41,6 +41,10 @@ export default function SelkirkProductCarousel({
     const getNearestIndex = () => {
       const children = Array.from(track.children) as HTMLElement[];
       if (children.length === 0) return 0;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll > 0 && track.scrollLeft >= maxScroll - 8) {
+        return children.length - 1;
+      }
       const trackLeft = track.scrollLeft;
       let nearest = 0;
       let minDist = Infinity;
@@ -91,18 +95,66 @@ export default function SelkirkProductCarousel({
     };
   }, [products, viewAll]);
 
+  const getScrollBehavior = (): ScrollBehavior =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+
+  const stepSlide = (delta: 1 | -1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const children = Array.from(track.children) as HTMLElement[];
+    if (children.length === 0) return;
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const behavior = getScrollBehavior();
+
+    if (delta === 1) {
+      // If already at or near the right end, wrap cleanly back to the first item
+      if (track.scrollLeft >= maxScroll - 8) {
+        setActiveIndex(0);
+        track.scrollTo({ left: 0, behavior });
+        return;
+      }
+      // Find the next slide whose offsetLeft is strictly ahead of current scrollLeft
+      const nextIdx = children.findIndex((c) => c.offsetLeft > track.scrollLeft + 8);
+      if (nextIdx === -1) {
+        setActiveIndex(0);
+        track.scrollTo({ left: 0, behavior });
+      } else {
+        const targetLeft = Math.min(children[nextIdx].offsetLeft, maxScroll);
+        setActiveIndex(targetLeft >= maxScroll - 8 ? children.length - 1 : nextIdx);
+        track.scrollTo({ left: targetLeft, behavior });
+      }
+    } else {
+      // If already at the very start, wrap cleanly to the far right end
+      if (track.scrollLeft <= 8) {
+        setActiveIndex(children.length - 1);
+        track.scrollTo({ left: maxScroll, behavior });
+        return;
+      }
+      // Find the previous slide whose offsetLeft is strictly before current scrollLeft
+      let prevIdx = 0;
+      for (let i = children.length - 1; i >= 0; i--) {
+        if (children[i].offsetLeft < track.scrollLeft - 8) {
+          prevIdx = i;
+          break;
+        }
+      }
+      setActiveIndex(prevIdx);
+      track.scrollTo({ left: children[prevIdx].offsetLeft, behavior });
+    }
+  };
+
   const scrollToSlide = (targetIndex: number) => {
     const track = trackRef.current;
     if (!track) return;
     const wrapped = (targetIndex + products.length) % products.length;
     const child = track.children[wrapped] as HTMLElement | undefined;
     if (!child) return;
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
     setActiveIndex(wrapped);
     track.scrollTo({
-      left: child.offsetLeft,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth',
+      left: Math.min(child.offsetLeft, maxScroll),
+      behavior: getScrollBehavior(),
     });
   };
 
@@ -272,7 +324,7 @@ export default function SelkirkProductCarousel({
             <div className="hidden sm:flex items-center justify-between pointer-events-none absolute inset-x-[-20px] lg:inset-x-[-36px] top-[38%] -translate-y-1/2 z-10">
               <button
                 type="button"
-                onClick={() => scrollToSlide(activeIndex - 1)}
+                onClick={() => stepSlide(-1)}
                 aria-label={`Previous ${title}`}
                 className="pointer-events-auto w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-primary)] bg-[var(--bg-page)]/85 hover:bg-[var(--accent)] hover:text-white border border-[var(--border-subtle)] shadow-sm transition-colors cursor-pointer touch-manipulation"
               >
@@ -280,7 +332,7 @@ export default function SelkirkProductCarousel({
               </button>
               <button
                 type="button"
-                onClick={() => scrollToSlide(activeIndex + 1)}
+                onClick={() => stepSlide(1)}
                 aria-label={`Next ${title}`}
                 className="pointer-events-auto w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-primary)] bg-[var(--bg-page)]/85 hover:bg-[var(--accent)] hover:text-white border border-[var(--border-subtle)] shadow-sm transition-colors cursor-pointer touch-manipulation"
               >

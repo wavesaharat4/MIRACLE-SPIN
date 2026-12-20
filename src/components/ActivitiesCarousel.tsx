@@ -1,116 +1,48 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ACTIVITIES } from '@/data/store';
 
+// Symmetrical 5-slot center-stage offsets: active card is ALWAYS dead center (offset 0)
+const VISIBLE_OFFSETS = [-2, -1, 0, 1, 2] as const;
+
 export default function ActivitiesCarousel() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(2); // Center card active by default
+  const [activeIndex, setActiveIndex] = useState(2);
   const [statusAnnouncement, setStatusAnnouncement] = useState('');
-  const settledIndexRef = useRef(2);
-  const initializedRef = useRef(false);
+  const touchStartXRef = useRef<number | null>(null);
 
-  const centerSlide = (index: number, instant = false) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const wrapped = (index + ACTIVITIES.length) % ACTIVITIES.length;
-    const child = track.children[wrapped] as HTMLElement | undefined;
-    if (!child) return;
+  const total = ACTIVITIES.length;
 
-    const targetLeft =
-      child.offsetLeft - (track.clientWidth - child.clientWidth) / 2;
-
+  const goTo = (nextIndex: number) => {
+    const wrapped = ((nextIndex % total) + total) % total;
     setActiveIndex(wrapped);
-    track.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior:
-        instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
-    });
+    setStatusAnnouncement(
+      `Activity ${wrapped + 1} of ${total}: ${ACTIVITIES[wrapped]?.title ?? ''}`
+    );
   };
 
-  // Start centered on middle activity card (like Selkirk's "Your Game. Your Style.")
-  useEffect(() => {
-    if (initializedRef.current) return;
-    initializedRef.current = true;
-    const id = window.requestAnimationFrame(() => centerSlide(2, true));
-    return () => window.cancelAnimationFrame(id);
-  }, []);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
 
-  // Track active centered card on scroll & announce on settle
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    let rafId = 0;
-    let settleTimer: ReturnType<typeof setTimeout> | null = null;
-    const supportsScrollEnd = 'onscrollend' in window;
-
-    const getCenterIndex = () => {
-      const children = Array.from(track.children) as HTMLElement[];
-      if (children.length === 0) return 0;
-      const trackCenter = track.scrollLeft + track.clientWidth / 2;
-      let nearest = 0;
-      let minDist = Infinity;
-      children.forEach((child, idx) => {
-        const childCenter = child.offsetLeft + child.clientWidth / 2;
-        const dist = Math.abs(childCenter - trackCenter);
-        if (dist < minDist) {
-          minDist = dist;
-          nearest = idx;
-        }
-      });
-      return nearest;
-    };
-
-    const handleSettle = () => {
-      const idx = getCenterIndex();
-      setActiveIndex(idx);
-      if (idx !== settledIndexRef.current) {
-        settledIndexRef.current = idx;
-        setStatusAnnouncement(
-          `Activity ${idx + 1} of ${ACTIVITIES.length}: ${ACTIVITIES[idx]?.title ?? ''}`
-        );
-      }
-    };
-
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(() => {
-          rafId = 0;
-          setActiveIndex(getCenterIndex());
-        });
-      }
-      if (!supportsScrollEnd) {
-        if (settleTimer) clearTimeout(settleTimer);
-        settleTimer = setTimeout(handleSettle, 150);
-      }
-    };
-
-    track.addEventListener('scroll', onScroll, { passive: true });
-    if (supportsScrollEnd) {
-      track.addEventListener('scrollend', handleSettle);
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const delta = touchStartXRef.current - endX;
+    touchStartXRef.current = null;
+    if (Math.abs(delta) > 40) {
+      goTo(activeIndex + (delta > 0 ? 1 : -1));
     }
-
-    return () => {
-      track.removeEventListener('scroll', onScroll);
-      if (supportsScrollEnd) {
-        track.removeEventListener('scrollend', handleSettle);
-      }
-      if (rafId) window.cancelAnimationFrame(rafId);
-      if (settleTimer) clearTimeout(settleTimer);
-    };
-  }, []);
+  };
 
   return (
     <section
       id="activities"
       aria-roledescription="carousel"
       aria-label="Miracle Spin Community & Activities"
-      className="bg-[var(--bg-page)] py-16 sm:py-22 transition-colors duration-300"
+      className="bg-[var(--bg-page)] py-16 sm:py-22 overflow-hidden transition-colors duration-300"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8">
         {/* Centered Selkirk Heading ("Your Game. Your Style.") */}
@@ -123,49 +55,59 @@ export default function ActivitiesCarousel() {
           </p>
         </div>
 
-        {/* Center-Focused 5-Card Vertical Showcase Track */}
+        {/* Exact Selkirk Center-Locked 5-Card Showcase */}
         <div
-          ref={trackRef}
-          tabIndex={0}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           role="group"
           aria-label="Community activity slides"
-          className="carousel-track flex items-center gap-4 sm:gap-5 overflow-x-auto py-4 px-[8vw] sm:px-[14vw] lg:px-6"
+          className="relative flex items-center justify-center gap-3 sm:gap-4 lg:gap-5 py-4"
         >
-          {ACTIVITIES.map((act, idx) => {
-            const isActive = idx === activeIndex;
+          {VISIBLE_OFFSETS.map((offset) => {
+            const idx = ((activeIndex + offset) % total + total) % total;
+            const act = ACTIVITIES[idx];
+            const isCenter = offset === 0;
+            const isOuter = Math.abs(offset) === 2;
+
             return (
               <article
-                key={act.id}
+                key={`${offset}-${act.id}`}
                 role="group"
                 aria-roledescription="slide"
-                aria-label={`${idx + 1} of ${ACTIVITIES.length}`}
+                aria-label={`${idx + 1} of ${total}`}
                 onClick={() => {
-                  if (!isActive) centerSlide(idx);
+                  if (!isCenter) goTo(idx);
                 }}
-                className={`snap-center shrink-0 w-[78vw] sm:w-[320px] lg:w-[270px] xl:w-[285px] rounded-xl overflow-hidden border transition-all duration-300 flex flex-col ${
-                  isActive
-                    ? 'scale-100 opacity-100 z-10 border-[var(--border-subtle)] shadow-[0_22px_50px_-14px_rgba(0,0,0,0.28)] bg-[var(--bg-card)]'
-                    : 'scale-[0.92] opacity-85 hover:opacity-100 border-[var(--border-subtle)] bg-[var(--bg-card)] cursor-pointer'
+                className={`rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-card)] flex flex-col transition-all duration-300 shrink-0 ${
+                  isCenter
+                    ? 'w-[82vw] sm:w-[300px] lg:w-[276px] xl:w-[292px] scale-100 opacity-100 z-20 shadow-[0_24px_54px_-14px_rgba(0,0,0,0.3)]'
+                    : isOuter
+                      ? 'hidden lg:flex lg:w-[235px] xl:w-[250px] scale-[0.9] opacity-75 hover:opacity-95 z-0 cursor-pointer'
+                      : 'hidden sm:flex sm:w-[250px] lg:w-[245px] xl:w-[260px] scale-[0.94] opacity-85 hover:opacity-100 z-10 cursor-pointer'
                 }`}
               >
-                {/* Vertical Portrait Media Frame (3:4) */}
-                <div className="relative aspect-[3/4] w-full bg-[#0A0A0A] overflow-hidden">
+                {/* Vertical Portrait Media Frame (3:4, taller on center card like Selkirk) */}
+                <div
+                  className={`relative w-full bg-[#0A0A0A] overflow-hidden ${
+                    isCenter ? 'aspect-[3/4.1]' : 'aspect-[3/3.6]'
+                  }`}
+                >
                   <Image
                     src={act.image}
                     alt={act.title}
                     fill
-                    sizes="(max-width: 640px) 78vw, 300px"
+                    sizes="(max-width: 640px) 82vw, 300px"
                     className="object-cover object-center"
                   />
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25"
                   />
-                  <span className="absolute top-3 left-3 bg-[#0A0A0A]/80 backdrop-blur-sm text-white border border-white/20 text-[10px] font-bold tracking-[0.16em] uppercase px-2.5 py-1 rounded-sm">
+                  <span className="absolute top-3 left-3 bg-[#0A0A0A]/80 backdrop-blur-sm text-white border border-white/20 text-[10px] font-bold tracking-[0.14em] uppercase px-2.5 py-1 rounded-sm">
                     {act.tag}
                   </span>
                   <div className="absolute inset-x-3 bottom-3 text-center">
-                    <span className="inline-block bg-black/75 backdrop-blur-sm text-white text-xs font-bold tracking-[0.14em] uppercase px-3 py-1 rounded-sm">
+                    <span className="inline-block bg-black/75 backdrop-blur-sm text-white text-[11px] font-bold tracking-[0.12em] uppercase px-3 py-1 rounded-sm">
                       {act.overlayCaption}
                     </span>
                   </div>
@@ -197,6 +139,12 @@ export default function ActivitiesCarousel() {
                     href={act.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => {
+                      if (!isCenter) {
+                        e.preventDefault();
+                        goTo(idx);
+                      }
+                    }}
                     className="w-full inline-flex items-center justify-center bg-[#C8191E] hover:bg-[#9E1216] text-white text-xs font-bold tracking-wide py-2.5 px-4 rounded-full transition-colors"
                   >
                     {act.ctaLabel}
@@ -216,7 +164,7 @@ export default function ActivitiesCarousel() {
         <div className="mt-6 flex items-center justify-center gap-2.5">
           <button
             type="button"
-            onClick={() => centerSlide(activeIndex - 1)}
+            onClick={() => goTo(activeIndex - 1)}
             aria-label="Previous activity"
             className="w-9 h-9 rounded-full bg-[#C8191E] hover:bg-[#9E1216] text-white flex items-center justify-center shadow-sm transition-colors cursor-pointer touch-manipulation"
           >
@@ -224,13 +172,41 @@ export default function ActivitiesCarousel() {
           </button>
           <button
             type="button"
-            onClick={() => centerSlide(activeIndex + 1)}
+            onClick={() => goTo(activeIndex + 1)}
             aria-label="Next activity"
             className="w-9 h-9 rounded-full bg-[#C8191E] hover:bg-[#9E1216] text-white flex items-center justify-center shadow-sm transition-colors cursor-pointer touch-manipulation"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
+
+        {/* Accessible Slide Markers */}
+        <nav
+          aria-label="Choose an activity slide"
+          className="mt-3 flex items-center justify-center gap-1"
+        >
+          {ACTIVITIES.map((act, idx) => {
+            const isCurrent = idx === activeIndex;
+            return (
+              <button
+                key={act.id}
+                type="button"
+                onClick={() => goTo(idx)}
+                aria-label={`Go to ${act.title}`}
+                aria-current={isCurrent ? 'true' : undefined}
+                className="p-2 cursor-pointer touch-manipulation group/dot"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all ${
+                    isCurrent
+                      ? 'w-7 bg-[#C8191E]'
+                      : 'w-2 bg-[var(--border-strong)] opacity-35 group-hover/dot:opacity-75'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </nav>
       </div>
     </section>
   );
