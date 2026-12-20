@@ -84,8 +84,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
       aria-labelledby="modal-product-title"
       onClose={handleCloseEvent}
       {...({ closedby: 'any' } as Record<string, string>)}
-      style={{ borderRadius: 'var(--card-radius)' }}
-      className="modal-dialog glass-modal w-full max-w-4xl text-[var(--text-primary)] border border-[var(--border-subtle)] overflow-hidden"
+      className="modal-dialog w-full max-w-4xl rounded-md bg-[var(--bg-modal)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
     >
       {product && (
         <div className="flex flex-col max-h-[calc(100dvh-2rem)]">
@@ -226,23 +225,21 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                 </dl>
               </div>
 
-              {/* Action Row — Shopee & Close (No Facebook button) */}
+              {/* Action Row — Shopee & Close */}
               <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
                 <a
-                  href={STORE_INFO.shopeeUrl}
+                  href={product.shopeeUrl ?? STORE_INFO.shopeeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ borderRadius: 'var(--btn-radius)' }}
-                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-text)] font-bold uppercase tracking-wider text-xs sm:text-sm py-3.5 px-5 transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold uppercase tracking-wider text-xs sm:text-sm py-3.5 px-5 rounded-full transition-colors"
                 >
                   <ShopeeIcon className="w-4 h-4" />
-                  <span>View on Shopee</span>
+                  <span>Shop on Shopee</span>
                 </a>
                 <button
                   type="button"
                   onClick={() => dialogRef.current?.close()}
-                  style={{ borderRadius: 'var(--btn-radius)' }}
-                  className="glass-btn inline-flex items-center justify-center font-bold uppercase tracking-wider text-xs sm:text-sm py-3.5 px-6 cursor-pointer"
+                  className="selkirk-btn-secondary inline-flex items-center justify-center font-bold uppercase tracking-wider text-xs sm:text-sm py-3.5 px-6 rounded-full cursor-pointer"
                 >
                   Close
                 </button>

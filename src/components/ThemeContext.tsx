@@ -25,7 +25,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
       <div
         data-theme={theme}
-        className="glass-ambient min-h-screen flex flex-col text-[var(--text-primary)] transition-colors duration-300"
+        className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)] transition-colors duration-300"
       >
         {children}
       </div>
