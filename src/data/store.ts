@@ -123,6 +123,51 @@ export const DIRECTIONS: DirectionMode[] = [
 // Official Miracle Spin Branded Line (from Shopee: miraclespinthailand)
 export const MIRACLE_SPIN_PRODUCTS: Product[] = [
   {
+    id: 'ms-paddle-cover',
+    name: 'Miracle Spin Pickleball Cover',
+    brand: 'MIRACLE SPIN',
+    category: 'accessories',
+    badge: '★ 5.0',
+    badges: ['BEST SELLER'],
+    priceThb: 300,
+    shortDesc:
+      'Protective matte-black neoprene pickleball paddle cover featuring the signature white Miracle Spin emblem.',
+    fullDesc:
+      'Keep your pickleball paddle face shielded from scratches, dust, and bag scuffs. Soft padded black neoprene zip sleeve fits standard and elongated paddles cleanly.',
+    image: '/images/ms-paddle-cover.jpg',
+    specs: {
+      surface: 'Padded Neoprene with Zip Closure',
+      playStyle: 'Universal Standard & Elongated Paddle Fit',
+    },
+    swatches: [
+      { label: 'Matte Black / White Logo', color: '#0A0A0A', secondaryColor: '#FFFFFF' },
+    ],
+    shopeeUrl: STORE_INFO.shopeeUrl,
+  },
+  {
+    id: 'ms-edge-guard',
+    name: 'Miracle Spin Edge Guard Tape (Transparent / Matte)',
+    brand: 'MIRACLE SPIN',
+    category: 'accessories',
+    badge: '★ 4.9',
+    badges: ['NEW'],
+    priceThb: 95,
+    shortDesc:
+      'Protective pickleball paddle edge guard tape available in Transparent (Clear) and Matte finishes.',
+    fullDesc:
+      'Shield your paddle perimeter from court scrapes, dink-line dives, and bag wear without altering paddle balance. Available in crystal-clear Transparent or clean Matte finish for an invisible, factory-fit look.',
+    image: '/images/prod-edge-guard.jpg',
+    specs: {
+      surface: 'Transparent (Gloss) / Matte Finish',
+      playStyle: 'Universal Paddle Perimeter Protection',
+    },
+    swatches: [
+      { label: 'Transparent (Clear)', color: '#F4F4F5', secondaryColor: '#C8191E' },
+      { label: 'Matte Finish', color: '#E4E4E7', secondaryColor: '#09090B' },
+    ],
+    shopeeUrl: STORE_INFO.shopeeUrl,
+  },
+  {
     id: 'ms-3ball-pack',
     name: 'Miracle Spin Pickleball 3-Ball Pack',
     brand: 'MIRACLE SPIN',
@@ -143,29 +188,6 @@ export const MIRACLE_SPIN_PRODUCTS: Product[] = [
     swatches: [
       { label: 'Neon Yellow (3-Ball)', color: '#E2F516' },
       { label: 'Red Box Pack', color: '#C8191E', secondaryColor: '#FFFFFF' },
-    ],
-    shopeeUrl: STORE_INFO.shopeeUrl,
-  },
-  {
-    id: 'ms-edge-guard',
-    name: 'Miracle Spin Edge Guard Tape',
-    brand: 'MIRACLE SPIN',
-    category: 'accessories',
-    badge: '2 FINISHES',
-    badges: ['NEW'],
-    priceThb: 190,
-    shortDesc:
-      'Protective pickleball paddle edge guard tape available in Transparent (Clear) and Matte finishes.',
-    fullDesc:
-      'Shield your paddle perimeter from court scrapes, dink-line dives, and bag wear without altering paddle balance. Available in crystal-clear Transparent or clean Matte finish for an invisible, factory-fit look.',
-    image: '/images/prod-edge-guard.jpg',
-    specs: {
-      surface: 'Transparent (Gloss) / Matte Finish',
-      playStyle: 'Universal Paddle Perimeter Protection',
-    },
-    swatches: [
-      { label: 'Transparent (Clear)', color: '#F4F4F5', secondaryColor: '#C8191E' },
-      { label: 'Matte White', color: '#E4E4E7', secondaryColor: '#09090B' },
     ],
     shopeeUrl: STORE_INFO.shopeeUrl,
   },
